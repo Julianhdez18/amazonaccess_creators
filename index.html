@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amazon Access Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--org:#FF9900;--dark:#131A22;--navy:#232F3E;--green:#1D9E75;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-height:100vh;}
+.topbar{background:var(--navy);border-bottom:3px solid var(--org);padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:17px;}.logo span{color:var(--org);}
+.badge{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.45);background:rgba(255,153,0,.08);border:1px solid rgba(255,153,0,.2);padding:3px 9px;border-radius:99px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+.tbtn{padding:6px 13px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Barlow',sans-serif;border:1px solid;background:rgba(29,158,117,.15);color:var(--green);border-color:rgba(29,158,117,.4);transition:opacity .15s;}.tbtn:hover{opacity:.7;}
+.top-actions{display:flex;align-items:center;gap:8px;}.tbtn:disabled{opacity:.55;cursor:wait;}.refresh-label{margin-left:4px;}
+@media(max-width:640px){.topbar{padding:0 .6rem;gap:8px;}.top-actions{gap:4px;}.top-actions .tbtn{padding:6px 8px;}.refresh-label{display:none;}}
+.shell{max-width:1320px;margin:0 auto;padding:1.25rem 1.25rem 3rem;}
+.nav-tabs{display:flex;gap:4px;margin-bottom:1.25rem;background:rgba(255,255,255,.05);border-radius:8px;padding:4px;width:fit-content;}
+.ntab{padding:7px 18px;border-radius:5px;border:none;background:transparent;font-size:13px;font-weight:700;cursor:pointer;color:rgba(255,255,255,.32);font-family:'Barlow',sans-serif;}.ntab.active{background:var(--org);color:var(--dark);}
+.page{display:none;}.page.active{display:block;}
+.sec{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.1em;margin:1.2rem 0 .8rem;display:flex;align-items:center;gap:8px;}.sec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06);}
+/* KPI boxes */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.2rem;}
+.om{background:#fff;border-radius:7px;padding:12px;position:relative;overflow:hidden;}.om::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--oc,var(--org));}.oml{font-size:8px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}.omv{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:#131A22;line-height:1;}
+/* Top 3 */
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:1rem;}
+.t3c{background:var(--navy);border-radius:8px;padding:15px 17px;border-left:4px solid var(--tc);}.t3r{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;color:var(--tc);opacity:.65;}.t3n{font-size:13px;font-weight:700;margin:4px 0 3px;}.t3pl{font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(255,255,255,.07);display:inline-block;margin-bottom:8px;}
+.t3m{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:4px;}.t3mi{font-size:9px;color:rgba(255,255,255,.32);text-transform:uppercase;}.t3mv{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;}
+/* Table */
+.tcard{background:var(--navy);border-radius:8px;overflow:hidden;margin-bottom:10px;}.th{padding:9px 13px;font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.05);}
+.dt{width:100%;border-collapse:collapse;font-size:11px;}.dt th{padding:6px 10px;text-align:left;font-size:9px;font-weight:700;color:rgba(255,255,255,.2);text-transform:uppercase;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;}.dt td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}.dt tr:hover td{background:rgba(255,255,255,.02);}
+.mono{font-family:'JetBrains Mono',monospace;font-size:10px;}.pb2{display:inline-flex;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;}.ppb{background:rgba(255,153,0,.15);color:#FF9900;font-size:9px;padding:2px 6px;border-radius:3px;font-weight:700;}
+.img-thumb{width:56px;height:56px;object-fit:cover;border-radius:6px;display:block;}.img-none{width:56px;height:56px;background:rgba(255,255,255,.04);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(255,255,255,.15);}
+/* Charts */
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px;}@media(max-width:640px){.crow{grid-template-columns:1fr;}}
+.cc{background:var(--navy);border-radius:8px;padding:1.1rem;margin-bottom:11px;}.cl{font-size:12px;font-weight:600;color:rgba(255,255,255,.42);margin-bottom:8px;}
+/* Lifetime */
+.lbtns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px;}
+.lb{padding:5px 11px;border-radius:4px;border:1px solid rgba(255,255,255,.1);background:transparent;font-size:10px;cursor:pointer;color:rgba(255,255,255,.36);font-family:'Barlow',sans-serif;transition:all .15s;}
+.lb.active,.lb:hover{background:rgba(255,153,0,.1);border-color:var(--org);color:var(--org);}
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);}
+.metric-box{text-align:center;}.metric-label{font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.04em;}.metric-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:rgba(255,255,255,.85);}
+/* Sentiment */
+.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:11px;}@media(max-width:560px){.sgrid{grid-template-columns:1fr;}}
+.sc{background:var(--navy);border-radius:8px;padding:15px 17px;border-left:4px solid var(--sc);}.sl{font-size:10px;font-weight:700;color:var(--sc);text-transform:uppercase;}.sn{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:800;}.sp{font-family:'JetBrains Mono',monospace;font-size:18px;color:rgba(255,255,255,.35);margin-top:2px;}.sd{font-size:10px;color:rgba(255,255,255,.3);margin-top:8px;line-height:1.55;}
+/* PP grid */
+.pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem;}
+.pp-card{background:var(--navy);border-radius:8px;padding:15px;}
+.pp-title{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+/* Footer */
+.footer{text-align:center;padding:1rem;font-size:10px;color:rgba(255,255,255,.12);font-family:'JetBrains Mono',monospace;border-top:1px solid rgba(255,255,255,.04);margin-top:1.25rem;}
+/* ====== PRINT / PDF ====== */
+@media print {
+  *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;}
+  @page{size:A4 portrait;margin:0.5cm;}
+  body{background:#131A22!important;margin:0;padding:0;}
+  .topbar,.nav-tabs,.footer{display:none!important;}
+  .page{display:none!important;}
+  .page.active{display:block!important;}
+  .shell{padding:0.5cm!important;max-width:100%!important;margin:0!important;}
+  .sec,.kpi-grid,.top3,.tcard,.cc,.pp-grid,.sgrid,.crow{page-break-inside:avoid!important;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="logo">amazon<span>access</span> · Dashboard</div>
+    <div class="badge"><span class="dot"></span><span id="update-badge">Cargando...</span></div>
+  </div>
+  <div class="top-actions">
+    <button class="tbtn" id="refresh-btn" type="button" onclick="refreshData()" aria-label="Actualizar datos" title="Actualizar datos desde Google Sheets"><span aria-hidden="true">↻</span><span class="refresh-label">Actualizar</span></button>
+    <button class="tbtn" type="button" onclick="downloadPDF()">&#8595; PDF</button>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="nav-tabs">
+    <button class="ntab active" data-p="overviews" onclick="showPage('overviews')">Overviews</button>
+    <button class="ntab" data-p="alana" onclick="showPage('alana')">👤 Alana</button>
+    <button class="ntab" data-p="rivers" onclick="showPage('rivers')">👤 Rivers</button>
+    <button class="ntab" data-p="natalia" onclick="showPage('natalia')">👤 Natalia</button>
+    <button class="ntab" data-p="juan" onclick="showPage('juan')">👤 Juan Guarnizo</button>
+  </div>
+
+  <!-- ===== OVERVIEWS ===== -->
+  <div class="page active" id="page-overviews">
+    <div class="sec">📊 Total Campaña</div>
+    <div class="kpi-grid" id="kpi-total"></div>
+
+    <div class="sec">👤 Alana</div>
+    <div class="kpi-grid" id="kpi-alana"></div>
+    <div class="top3" id="top3-alana"></div>
+
+    <div class="sec">👤 Rivers</div>
+    <div class="kpi-grid" id="kpi-rivers"></div>
+    <div class="top3" id="top3-rivers"></div>
+
+    <div class="sec">👤 Natalia</div>
+    <div class="kpi-grid" id="kpi-natalia"></div>
+    <div class="top3" id="top3-natalia"></div>
+
+    <div class="sec">👤 Juan Guarnizo</div>
+    <div class="kpi-grid" id="kpi-juan"></div>
+    <div class="top3" id="top3-juan"></div>
+  </div>
+
+  <!-- ===== ALANA ===== -->
+  <div class="page" id="page-alana">
+    <div class="sec">Overview — Alana</div>
+    <div class="kpi-grid" id="alana-kpi"></div>
+
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="alana-pp"></div>
+
+    <div class="sec">Publicaciones de Alana</div>
+    <div class="tcard">
+      <div class="th" id="alana-notice">Cargando...</div>
+      <div style="overflow-x:auto" id="alana-table"></div>
+    </div>
+
+    <div class="sec">Gráficas</div>
+    <div class="crow">
+      <div class="cc"><div class="cl">Views por plataforma</div><div style="position:relative;height:185px;"><canvas id="cAlanaPlat"></canvas></div></div>
+      <div class="cc"><div class="cl">Engagement por plataforma</div><div style="position:relative;height:185px;"><canvas id="cAlanaEng"></canvas></div></div>
+    </div>
+    <div class="cc"><div class="cl">Alcance por formato</div><div style="position:relative;height:155px;"><canvas id="cAlanaFmt"></canvas></div></div>
+
+    <div class="sec">Evolución de Alcance</div>
+    <div class="cc">
+      <div class="lbtns" id="life-btns-alana"></div>
+      <div style="position:relative;height:260px;"><canvas id="cLifeAlana"></canvas></div>
+      <div id="life-thumb-alana" style="display:flex;align-items:center;margin:12px 0 8px;"></div>
+      <div class="metrics-row" id="life-metrics-alana"></div>
+    </div>
+
+    <div class="sec">Sentimiento General</div>
+    <div id="alana-sent"></div>
+  </div>
+
+  <!-- ===== RIVERS ===== -->
+  <div class="page" id="page-rivers">
+    <div class="sec">Overview — Rivers</div>
+    <div class="kpi-grid" id="rivers-kpi"></div>
+
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="rivers-pp"></div>
+
+    <div class="sec">Publicaciones de Rivers</div>
+    <div class="tcard">
+      <div class="th" id="rivers-notice">Cargando...</div>
+      <div style="overflow-x:auto" id="rivers-table"></div>
+    </div>
+
+    <div class="sec">Gráficas</div>
+    <div class="crow">
+      <div class="cc"><div class="cl">Views por plataforma</div><div style="position:relative;height:185px;"><canvas id="cRiversPlat"></canvas></div></div>
+      <div class="cc"><div class="cl">Engagement por plataforma</div><div style="position:relative;height:185px;"><canvas id="cRiversEng"></canvas></div></div>
+    </div>
+    <div class="cc"><div class="cl">Alcance por formato</div><div style="position:relative;height:155px;"><canvas id="cRiversFmt"></canvas></div></div>
+
+    <div class="sec">Evolución de Alcance</div>
+    <div class="cc">
+      <div class="lbtns" id="life-btns-rivers"></div>
+      <div style="position:relative;height:260px;"><canvas id="cLifeRivers"></canvas></div>
+      <div id="life-thumb-rivers" style="display:flex;align-items:center;margin:12px 0 8px;"></div>
+      <div class="metrics-row" id="life-metrics-rivers"></div>
+    </div>
+
+    <div class="sec">Sentimiento General</div>
+    <div id="rivers-sent"></div>
+  </div>
+
+  <!-- ===== NATALIA ===== -->
+  <div class="page" id="page-natalia">
+    <div class="sec">Overview — Natalia</div>
+    <div class="kpi-grid" id="natalia-kpi"></div>
+
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="natalia-pp"></div>
+
+    <div class="sec">Publicaciones de Natalia</div>
+    <div class="tcard">
+      <div class="th" id="natalia-notice">Cargando...</div>
+      <div style="overflow-x:auto" id="natalia-table"></div>
+    </div>
+
+    <div class="sec">Gráficas</div>
+    <div class="crow">
+      <div class="cc"><div class="cl">Views por plataforma</div><div style="position:relative;height:185px;"><canvas id="cNataliaPlat"></canvas></div></div>
+      <div class="cc"><div class="cl">Engagement por plataforma</div><div style="position:relative;height:185px;"><canvas id="cNataliaEng"></canvas></div></div>
+    </div>
+    <div class="cc"><div class="cl">Alcance por formato</div><div style="position:relative;height:155px;"><canvas id="cNataliaFmt"></canvas></div></div>
+
+    <div class="sec">Evolución de Alcance</div>
+    <div class="cc">
+      <div class="lbtns" id="life-btns-natalia"></div>
+      <div style="position:relative;height:260px;"><canvas id="cLifeNatalia"></canvas></div>
+      <div id="life-thumb-natalia" style="display:flex;align-items:center;margin:12px 0 8px;"></div>
+      <div class="metrics-row" id="life-metrics-natalia"></div>
+    </div>
+
+    <div class="sec">Sentimiento General</div>
+    <div id="natalia-sent"></div>
+  </div>
+
+  <!-- ===== JUAN GUARNIZO ===== -->
+  <div class="page" id="page-juan">
+    <div class="sec">Overview — Juan Guarnizo</div>
+    <div class="kpi-grid" id="juan-kpi"></div>
+
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="juan-pp"></div>
+
+    <div class="sec">Publicaciones de Juan Guarnizo</div>
+    <div class="tcard">
+      <div class="th" id="juan-notice">Cargando...</div>
+      <div style="overflow-x:auto" id="juan-table"></div>
+    </div>
+
+    <div class="sec">Gráficas</div>
+    <div class="crow">
+      <div class="cc"><div class="cl">Views por plataforma</div><div style="position:relative;height:185px;"><canvas id="cJuanPlat"></canvas></div></div>
+      <div class="cc"><div class="cl">Engagement por plataforma</div><div style="position:relative;height:185px;"><canvas id="cJuanEng"></canvas></div></div>
+    </div>
+    <div class="cc"><div class="cl">Alcance por formato</div><div style="position:relative;height:155px;"><canvas id="cJuanFmt"></canvas></div></div>
+
+    <div class="sec">Evolución de Alcance</div>
+    <div class="cc">
+      <div class="lbtns" id="life-btns-juan"></div>
+      <div style="position:relative;height:260px;"><canvas id="cLifeJuan"></canvas></div>
+      <div id="life-thumb-juan" style="display:flex;align-items:center;margin:12px 0 8px;"></div>
+      <div class="metrics-row" id="life-metrics-juan"></div>
+    </div>
+
+    <div class="sec">Sentimiento General</div>
+    <div id="juan-sent"></div>
+  </div>
+
+</div>
+<div class="footer">Amazon Access Dashboard · Actualización automática cada 8 horas</div>
+
+<script src="sheet-data.js"></script>
+<script>
+const PC={Instagram:"#E1306C",Twitch:"#9147FF",YouTube:"#CC0000",Tiktok:"#5EEAD4"};
+const DC=["#FF9900","#E1306C","#9147FF","#CC0000","#0984E3","#1D9E75","#6C5CE7"];
+const GC="rgba(255,255,255,.06)", TC="rgba(255,255,255,.38)";
+const KPI_COLORS={Views:"#FF9900",Likes:"#E1306C",Comments:"#9147FF",Shares:"#1D9E75",Repost:"#0984E3",Saves:"#6C5CE7","ER%":"#FF9900",Posts:"#37475A"};
+
+let allPosts=[], alanaAll=[], riversAll=[], nataliaAll=[], juanAll=[];
+let sentimentData={};
+let charts={};
+let currentPage="overviews";
+let chartsBuilt={overviews:false,alana:false,rivers:false,natalia:false,juan:false};
+
+function pc(n,i){return PC[n]||DC[i%DC.length];}
+function fm(n){n=Number(n)||0;if(n>=1e6)return(n/1e6).toFixed(1)+"M";if(n>=1e3)return(n/1e3).toFixed(1)+"K";return Math.round(n).toLocaleString("es-MX");}
+function calcER(p){var e=p.l+p.c+p.s,b=p.v||0;return b>0?(e/b)*100:0;}
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function bOpts(){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:10}},grid:{color:GC}},y:{ticks:{color:TC,font:{size:10},callback:v=>fm(v)},grid:{color:GC}}}};}
+
+async function loadData(forceRefresh=false) {
+  try {
+    const data = await AmazonData.getDashboardData(forceRefresh);
+    allPosts = data.posts || [];
+    sentimentData = data.sentiment || {total:630,counts:{Positivo:381,Neutral:175,Negativo:74}};
+    if(data.error && !allPosts.length) {
+      document.getElementById("update-badge").textContent="Sin datos (revisa que el Sheet sea público)";
+    } else {
+      updateBadge(data.lastUpdated, data.cacheStale);
+    }
+    renderAll();
+    return data;
+  } catch(e) { console.error("Error:", e); }
+  return null;
+}
+
+async function refreshData() {
+  const button=document.getElementById("refresh-btn");
+  const label=button.querySelector(".refresh-label");
+  button.disabled=true;
+  button.title="Consultando Google Sheets...";
+  label.textContent="Actualizando…";
+
+  const data=await loadData(true);
+  const updated=Boolean(data&&!data.error&&!data.cacheStale);
+  label.textContent=updated?"Actualizado":"Sin actualizar";
+  button.title=updated?"Datos actualizados desde Google Sheets":"No se pudieron actualizar los datos";
+
+  window.setTimeout(()=>{
+    label.textContent="Actualizar";
+    button.title="Actualizar datos desde Google Sheets";
+    button.disabled=false;
+  },2000);
+}
+
+function updateBadge(date, cacheStale) {
+  if(date){
+    const d=new Date(date);
+    const staleLabel=cacheStale?" · caché (sin actualizar)":"";
+    document.getElementById("update-badge").textContent="Datos al "+d.toLocaleDateString('es-MX')+" · "+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+staleLabel;
+  }
+}
+
+/* ── KPIs ── */
+function calcKPIs(posts) {
+  let tv=0,tl=0,tc=0,ts=0,tsv=0,tr=0;
+  posts.forEach(p=>{tv+=p.v;tl+=p.l;tc+=p.c;ts+=p.s;tsv+=p.sv;tr+=(p.r||0);});
+  const te=tl+tc+ts, er=tv>0?((te/tv)*100).toFixed(1)+"%":"--";
+  return {Views:fm(tv),Likes:fm(tl),Comments:fm(tc),Shares:fm(ts),Repost:tr>0?fm(tr):"--",Saves:fm(tsv),"ER%":"~"+er,Posts:String(posts.length)};
+}
+
+function fillKPIGrid(id, kpis) {
+  let h="";
+  Object.entries(kpis).forEach(([k,v])=>{
+    const c=KPI_COLORS[k]||"#FF9900";
+    h+=`<div class="om" style="--oc:${c}"><div class="oml">${k}</div><div class="omv">${v}</div></div>`;
+  });
+  const el=document.getElementById(id);
+  if(el) el.innerHTML=h;
+}
+
+/* ── Top 3 ── */
+function buildTop3(posts, elId) {
+  const rc=["#FF9900","#b0b8c1","#cd7f32"];
+  const sorted=posts.slice().sort((a,b)=>b.v-a.v).slice(0,3);
+  if(!sorted.length){document.getElementById(elId).innerHTML='';return;}
+  let h="";
+  sorted.forEach((p,i)=>{
+    const er=calcER(p), col=pc(p.p,i);
+    const img=p.img&&p.img!=="na"?`<img src="${p.img}" style="width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:4px;margin-bottom:8px;background:rgba(255,255,255,.05);padding:8px;">`:"";
+    h+=`<div class="t3c" style="--tc:${rc[i]}"><div class="t3r">#${i+1}</div>${img}<div class="t3n">${p.n}</div><span class="t3pl" style="color:${col}">${p.p} · ${p.f}</span><div class="t3m"><div><div class="t3mi">Views</div><div class="t3mv">${fm(p.v)}</div></div><div><div class="t3mi">Likes</div><div class="t3mv">${fm(p.l)}</div></div><div><div class="t3mi">ER%</div><div class="t3mv">${er>0?er.toFixed(1)+"%":"--"}</div></div></div></div>`;
+  });
+  document.getElementById(elId).innerHTML=h;
+}
+
+/* ── Table ── */
+function buildTable(posts, tableId, noticeId) {
+  const sorted=posts.slice().sort((a,b)=>b.v-a.v);
+  let rows="";
+  sorted.forEach(p=>{
+    const col=pc(p.p,0), er=calcER(p), erStr=er>0?er.toFixed(2)+"%":"--";
+    const img=p.img?`<img class="img-thumb" src="${p.img}" onerror="this.style.display='none'">`:'<div class="img-none">--</div>';
+    const isInstagramStory=p.p==="Instagram"&&p.f&&p.f.toLowerCase().includes("story");
+    const linkBtn=(!isInstagramStory&&p.link)?`<a href="${p.link}" target="_blank" style="color:#FF9900;text-decoration:none;font-size:14px;">🔗</a>`:"";
+    rows+=`<tr><td>${img}</td>`;
+    rows+=`<td style="text-align:center;">${linkBtn}</td>`;
+    rows+=`<td style="font-weight:700;min-width:140px"><a href="${p.link}" target="_blank" style="color:#fff;text-decoration:none;">${p.n}</a></td>`;
+    rows+=`<td class="mono">${p.u}</td>`;
+    rows+=`<td><span class="pb2" style="background:${col}22;color:${col}">${p.p}</span></td>`;
+    rows+=`<td>${p.f}</td><td>${p.pp?'<span class="ppb">PP</span>':"--"}</td>`;
+    rows+=`<td class="mono">${fm(p.v)}</td><td class="mono">${fm(p.l)}</td><td class="mono">${fm(p.c)}</td><td class="mono">${fm(p.s)}</td><td class="mono">${p.sv>0?fm(p.sv):"--"}</td><td class="mono">${erStr}</td></tr>`;
+  });
+  document.getElementById(tableId).innerHTML=`<table class="dt"><thead><tr><th>Img</th><th></th><th>Descripción</th><th>User</th><th>Plat</th><th>Formato</th><th>PP</th><th>Views</th><th>Likes</th><th>Comments</th><th>Compartir</th><th>Saves</th><th>ER%</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById(noticeId).textContent=posts.length+" publicaciones";
+}
+
+/* ── Charts ── */
+function buildCharts(posts, prefix) {
+  const byP={};
+  posts.forEach(p=>{if(!byP[p.p])byP[p.p]={v:0,l:0,c:0,s:0};byP[p.p].v+=p.v;byP[p.p].l+=p.l;byP[p.p].c+=p.c;byP[p.p].s+=p.s;});
+  const plats=Object.keys(byP), cols=plats.map((p,i)=>pc(p,i));
+
+  dc(`c${prefix}Plat`);
+  charts[`c${prefix}Plat`]=new Chart(document.getElementById(`c${prefix}Plat`),{type:"bar",data:{labels:plats,datasets:[{data:plats.map(p=>byP[p].v),backgroundColor:cols}]},options:bOpts()});
+
+  dc(`c${prefix}Eng`);
+  charts[`c${prefix}Eng`]=new Chart(document.getElementById(`c${prefix}Eng`),{type:"bar",data:{labels:plats,datasets:[{label:"L",data:plats.map(p=>byP[p].l),backgroundColor:"#FF9900"},{label:"C",data:plats.map(p=>byP[p].c),backgroundColor:"#E1306C"},{label:"S",data:plats.map(p=>byP[p].s),backgroundColor:"#1D9E75"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{color:TC,font:{size:10}},grid:{color:GC}},y:{stacked:true,ticks:{color:TC,font:{size:10},callback:v=>fm(v)},grid:{color:GC}}}}});
+
+  const byF={};
+  posts.forEach(p=>{const f=p.f||"Otro";if(!byF[f])byF[f]=0;byF[f]+=p.v;});
+  const fmts=Object.keys(byF);
+  dc(`c${prefix}Fmt`);
+  charts[`c${prefix}Fmt`]=new Chart(document.getElementById(`c${prefix}Fmt`),{type:"bar",data:{labels:fmts,datasets:[{data:fmts.map(f=>byF[f]),backgroundColor:fmts.map((_,i)=>DC[i%DC.length])}]},options:bOpts()});
+}
+
+/* ── Lifetime ── */
+function buildLifetimeBtns(posts, prefix) {
+  if(!posts.length){document.getElementById(`life-btns-${prefix}`).innerHTML='<span style="color:rgba(255,255,255,.3);font-size:11px;">Sin datos</span>';return;}
+  let h="";
+  posts.forEach((p,i)=>{
+    h+=`<button class="lb lb-life-${prefix}${i===0?" active":""}" onclick="selLifePub('${prefix}',${i})">${p.n}</button>`;
+  });
+  document.getElementById(`life-btns-${prefix}`).innerHTML=h;
+}
+
+function selLifePub(prefix, i) {
+  document.querySelectorAll(`#life-btns-${prefix} .lb-life-${prefix}`).forEach((b,j)=>b.classList.toggle('active',j===i));
+  const posts={
+    alana:alanaAll,
+    rivers:riversAll,
+    natalia:nataliaAll,
+    juan:juanAll
+  }[prefix]||[];
+  renderLifePub(prefix, posts, i);
+}
+
+function renderLifePub(prefix, posts, i) {
+  const p=posts[i]; if(!p) return;
+  const cap=prefix.charAt(0).toUpperCase()+prefix.slice(1);
+  const cid=`cLife${cap}`;
+
+  dc(cid);
+  charts[cid]=new Chart(document.getElementById(cid),{
+    type:"line",
+    data:{labels:p.labs,datasets:[{data:p.snaps,borderColor:pc(p.p,i),backgroundColor:pc(p.p,i)+"22",fill:true,tension:0.4,pointRadius:4,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:TC,font:{size:10},maxRotation:40,autoSkip:true},grid:{color:GC}},y:{ticks:{color:TC,font:{size:10},callback:v=>fm(v)},grid:{color:GC}}}}
+  });
+
+  const er=calcER(p);
+  const imgH=p.img&&p.img!=="na"?`<img src="${p.img}" style="width:75px;height:75px;object-fit:cover;border-radius:4px;margin-right:12px;">`:"";
+  document.getElementById(`life-thumb-${prefix}`).innerHTML=`${imgH}<div><div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:4px;">${p.n}</div><div style="font-size:10px;color:rgba(255,255,255,.4);">${p.p} · ${p.f}</div></div>`;
+
+  let mh="";
+  [{l:"Views",v:fm(p.v)},{l:"Likes",v:fm(p.l)},{l:"Comments",v:fm(p.c)},{l:"Compartir",v:fm(p.s)},{l:"Saves",v:fm(p.sv)},{l:"ER%",v:er>0?er.toFixed(2)+"%":"--"}].forEach(m=>{
+    mh+=`<div class="metric-box"><div class="metric-label">${m.l}</div><div class="metric-val">${m.v}</div></div>`;
+  });
+  document.getElementById(`life-metrics-${prefix}`).innerHTML=mh;
+}
+
+/* ── Sentiment ── */
+function renderSentiment(elId, creator="General") {
+  const sData=sentimentData[creator]||sentimentData["General"]||{total:630,counts:{Positivo:381,Neutral:175,Negativo:74}};
+  const c=sData.counts||{}, t=sData.total||0;
+  let h='<div class="sgrid">';
+  [{col:"#1D9E75",label:"Positivo",n:c.Positivo||0,desc:"Audiencia celebra velocidad de entrega Prime y carino a influencers."},
+   {col:"#F39C12",label:"Neutral",n:c.Neutral||0,desc:"Preguntas sobre precio y envios. Oportunidad de conversion."},
+   {col:"#D63031",label:"Negativo",n:c.Negativo||0,desc:"Criticas a logistica. Sin ataques personales."}].forEach(k=>{
+    const pct=t>0?(k.n/t*100).toFixed(1):0;
+    h+=`<div class="sc" style="--sc:${k.col}"><div class="sl">${k.label}</div><div class="sn">${k.n}</div><div class="sp">${pct}%</div><div class="sd">${k.desc}</div></div>`;
+  });
+  h+=`</div><div style="background:var(--navy);border-radius:8px;padding:1.1rem;"><div class="cl">Distribución</div><div style="position:relative;height:220px;"><canvas id="cPie-${elId}"></canvas></div></div>`;
+  document.getElementById(elId).innerHTML=h;
+  dc(`cPie-${elId}`);
+  charts[`cPie-${elId}`]=new Chart(document.getElementById(`cPie-${elId}`),{type:"doughnut",data:{labels:["Positivo","Neutral","Negativo"],datasets:[{data:[c.Positivo||0,c.Neutral||0,c.Negativo||0],backgroundColor:["#1D9E75","#F39C12","#D63031"],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:"60%",plugins:{legend:{position:"bottom",labels:{color:TC,font:{size:11},boxWidth:12}}}}});
+}
+
+/* ── Product Placement ── */
+function buildPPSection(creator, posts, elementId) {
+  const withPP=posts.filter(p=>p.pp), noPP=posts.filter(p=>!p.pp);
+  const mkCard=(title,postsArray)=>{
+    const kpis=calcKPIs(postsArray);
+    let rows="";
+    Object.entries(kpis).forEach(([k,v])=>{
+      const c=KPI_COLORS[k]||"#FF9900";
+      rows+=`<div class="om" style="--oc:${c}"><div class="oml">${k}</div><div class="omv">${v}</div></div>`;
+    });
+    return `<div class="pp-card"><div class="pp-title">${title}</div><div class="kpi-grid">${rows}</div></div>`;
+  };
+  document.getElementById(elementId).innerHTML=mkCard("Con Product Placement",withPP)+mkCard("Sin Product Placement",noPP);
+}
+
+/* ── Render All ── */
+function renderAll() {
+  alanaAll=allPosts.filter(p=>p.cc==="Alana");
+  riversAll=allPosts.filter(p=>p.cc==="Rivers");
+  nataliaAll=allPosts.filter(p=>p.cc==="Natalia");
+  juanAll=allPosts.filter(p=>p.cc==="Juan Guarnizo");
+
+  // Overviews
+  fillKPIGrid("kpi-total", calcKPIs(allPosts));
+  fillKPIGrid("kpi-alana", calcKPIs(alanaAll));  buildTop3(alanaAll,"top3-alana");
+  fillKPIGrid("kpi-rivers", calcKPIs(riversAll)); buildTop3(riversAll,"top3-rivers");
+  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll)); buildTop3(nataliaAll,"top3-natalia");
+  fillKPIGrid("kpi-juan", calcKPIs(juanAll)); buildTop3(juanAll,"top3-juan");
+
+  // Alana page - static content
+  fillKPIGrid("alana-kpi", calcKPIs(alanaAll));
+  buildPPSection("Alana", alanaAll, "alana-pp");
+  buildTable(alanaAll,"alana-table","alana-notice");
+  buildLifetimeBtns(alanaAll,"alana");
+
+  // Rivers page - static content
+  fillKPIGrid("rivers-kpi", calcKPIs(riversAll));
+  buildPPSection("Rivers", riversAll, "rivers-pp");
+  buildTable(riversAll,"rivers-table","rivers-notice");
+  buildLifetimeBtns(riversAll,"rivers");
+
+  // Natalia page - static content
+  fillKPIGrid("natalia-kpi", calcKPIs(nataliaAll));
+  buildPPSection("Natalia", nataliaAll, "natalia-pp");
+  buildTable(nataliaAll,"natalia-table","natalia-notice");
+  buildLifetimeBtns(nataliaAll,"natalia");
+
+  // Juan Guarnizo page
+  fillKPIGrid("juan-kpi", calcKPIs(juanAll));
+  buildPPSection("Juan Guarnizo", juanAll, "juan-pp");
+  buildTable(juanAll,"juan-table","juan-notice");
+  buildLifetimeBtns(juanAll,"juan");
+
+  // Charts only for the current visible page
+  buildPageCharts(currentPage);
+  chartsBuilt[currentPage]=true;
+}
+
+function buildPageCharts(id) {
+  if(id==="overviews") return;
+  const pageData={
+    alana:{posts:alanaAll,creator:"Alana",chartPrefix:"Alana"},
+    rivers:{posts:riversAll,creator:"Rivers",chartPrefix:"Rivers"},
+    natalia:{posts:nataliaAll,creator:"Natalia",chartPrefix:"Natalia"},
+    juan:{posts:juanAll,creator:"Juan Guarnizo",chartPrefix:"Juan"}
+  }[id];
+  if(!pageData) return;
+  const {posts,creator,chartPrefix}=pageData;
+  if(posts.length){
+    buildCharts(posts, chartPrefix);
+    renderLifePub(id, posts, 0);
+  }
+  renderSentiment(`${id}-sent`, creator);
+}
+
+/* ── Navigation ── */
+function showPage(id) {
+  currentPage=id;
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".ntab").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  document.querySelectorAll(".ntab").forEach(b=>{if(b.getAttribute("data-p")===id)b.classList.add("active");});
+  // Build charts lazily on first visit
+  if(!chartsBuilt[id] && allPosts.length){
+    buildPageCharts(id);
+    chartsBuilt[id]=true;
+  }
+  window.scrollTo(0,0);
+}
+
+/* ── PDF ── */
+function downloadPDF() {
+  window.print();
+}
+
+loadData();
+setInterval(loadData, 8*60*60*1000);
+</script>
+</body>
+</html>
