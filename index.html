@@ -50,6 +50,22 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 .pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem;}
 .pp-card{background:var(--navy);border-radius:8px;padding:15px;}
 .pp-title{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em;}
+/* Meta vs resultado */
+.goal-card{background:var(--navy);border-radius:8px;padding:16px 18px;margin-bottom:1rem;}
+.goal-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.goal-lbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.04em;}
+.goal-num{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;color:#fff;line-height:1;}
+.goal-row{padding:10px 0;border-top:1px solid rgba(255,255,255,.06);}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+.goal-name{font-size:11px;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.04em;}
+.goal-views{font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;line-height:1;margin-top:3px;}
+.goal-pct{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:800;line-height:1;text-align:right;}
+.goal-diff{font-size:11px;color:rgba(255,255,255,.45);text-align:right;margin-top:2px;}
+.goal-track{position:relative;height:14px;background:rgba(255,255,255,.08);border-radius:99px;}
+.goal-fill{height:100%;border-radius:99px;}
+.goal-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;}
+.goal-mark span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(255,255,255,.6);white-space:nowrap;}
+.goal-track-wrap{padding-top:14px;}
 /* Footer */
 .footer{text-align:center;padding:1rem;font-size:10px;color:rgba(255,255,255,.12);font-family:'JetBrains Mono',monospace;border-top:1px solid rgba(255,255,255,.04);margin-top:1.25rem;}
 /* ====== PRINT / PDF ====== */
@@ -61,7 +77,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
   .page{display:none!important;}
   .page.active{display:block!important;}
   .shell{padding:0.5cm!important;max-width:100%!important;margin:0!important;}
-  .sec,.kpi-grid,.top3,.tcard,.cc,.pp-grid,.sgrid,.crow{page-break-inside:avoid!important;}
+  .sec,.kpi-grid,.top3,.tcard,.cc,.pp-grid,.sgrid,.crow,.goal-card{page-break-inside:avoid!important;}
 }
 </style>
 </head>
@@ -88,43 +104,56 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 
   <!-- ===== OVERVIEWS ===== -->
   <div class="page active" id="page-overviews">
-    <div class="sec">📊 Total Campaña (pagados + product placement)</div>
+    <div class="sec">📊 Contenido pagado — Total campaña</div>
     <div class="kpi-grid" id="kpi-total"></div>
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="ov-total-pp"></div>
+    <div class="sec">Meta vs Resultado — Total campaña</div>
+    <div id="goal-total"></div>
 
-    <div class="sec">👤 Alana</div>
+    <div class="sec">👤 Alana — Contenido pagado</div>
     <div class="kpi-grid" id="kpi-alana"></div>
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="ov-alana-pp"></div>
+    <div class="sec">Meta vs Resultado — Alana</div>
+    <div id="goal-alana"></div>
     <div class="top3" id="top3-alana"></div>
 
-    <div class="sec">👤 Rivers</div>
+    <div class="sec">👤 Rivers — Contenido pagado</div>
     <div class="kpi-grid" id="kpi-rivers"></div>
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="ov-rivers-pp"></div>
+    <div class="sec">Meta vs Resultado — Rivers</div>
+    <div id="goal-rivers"></div>
     <div class="top3" id="top3-rivers"></div>
 
-    <div class="sec">👤 Natalia</div>
+    <div class="sec">👤 Natalia — Contenido pagado</div>
     <div class="kpi-grid" id="kpi-natalia"></div>
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="ov-natalia-pp"></div>
+    <div class="sec">Meta vs Resultado — Natalia</div>
+    <div id="goal-natalia"></div>
     <div class="top3" id="top3-natalia"></div>
 
-    <div class="sec">👤 Juan Guarnizo</div>
+    <div class="sec">👤 Juan Guarnizo — Contenido pagado</div>
     <div class="kpi-grid" id="kpi-juan"></div>
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="ov-juan-pp"></div>
+    <div class="sec">Meta vs Resultado — Juan Guarnizo</div>
+    <div id="goal-juan"></div>
     <div class="top3" id="top3-juan"></div>
   </div>
 
   <!-- ===== ALANA ===== -->
   <div class="page" id="page-alana">
-    <div class="sec">Overview — Alana</div>
+    <div class="sec">Contenido pagado — Alana</div>
     <div class="kpi-grid" id="alana-kpi"></div>
 
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="alana-pp"></div>
+
+    <div class="sec">Meta vs Resultado</div>
+    <div id="goal-alana-pg"></div>
 
     <div class="sec">Publicaciones de Alana</div>
     <div class="tcard">
@@ -153,11 +182,14 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 
   <!-- ===== RIVERS ===== -->
   <div class="page" id="page-rivers">
-    <div class="sec">Overview — Rivers</div>
+    <div class="sec">Contenido pagado — Rivers</div>
     <div class="kpi-grid" id="rivers-kpi"></div>
 
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="rivers-pp"></div>
+
+    <div class="sec">Meta vs Resultado</div>
+    <div id="goal-rivers-pg"></div>
 
     <div class="sec">Publicaciones de Rivers</div>
     <div class="tcard">
@@ -186,11 +218,14 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 
   <!-- ===== NATALIA ===== -->
   <div class="page" id="page-natalia">
-    <div class="sec">Overview — Natalia</div>
+    <div class="sec">Contenido pagado — Natalia</div>
     <div class="kpi-grid" id="natalia-kpi"></div>
 
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="natalia-pp"></div>
+
+    <div class="sec">Meta vs Resultado</div>
+    <div id="goal-natalia-pg"></div>
 
     <div class="sec">Publicaciones de Natalia</div>
     <div class="tcard">
@@ -219,11 +254,14 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 
   <!-- ===== JUAN GUARNIZO ===== -->
   <div class="page" id="page-juan">
-    <div class="sec">Overview — Juan Guarnizo</div>
+    <div class="sec">Contenido pagado — Juan Guarnizo</div>
     <div class="kpi-grid" id="juan-kpi"></div>
 
-    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="sec">Product Placement vs Total (pagados + product placement)</div>
     <div class="pp-grid" id="juan-pp"></div>
+
+    <div class="sec">Meta vs Resultado</div>
+    <div id="goal-juan-pg"></div>
 
     <div class="sec">Publicaciones de Juan Guarnizo</div>
     <div class="tcard">
@@ -450,7 +488,7 @@ function renderSentiment(elId, creator="General") {
 
 /* ── Product Placement ── */
 function buildPPSection(creator, posts, elementId) {
-  const withPP=posts.filter(p=>p.pp), noPP=posts.filter(p=>!p.pp);
+  const withPP=posts.filter(p=>p.pp);
   const mkCard=(title,postsArray)=>{
     const kpis=calcKPIs(postsArray);
     let rows="";
@@ -460,7 +498,38 @@ function buildPPSection(creator, posts, elementId) {
     });
     return `<div class="pp-card"><div class="pp-title">${title}</div><div class="kpi-grid">${rows}</div></div>`;
   };
-  document.getElementById(elementId).innerHTML=mkCard("Product Placement",withPP)+mkCard("Contenido pagado",noPP);
+  const totalTitle=creator==="Total"?"Total Campaña (pagados + product placement)":"Total "+creator+" (pagados + product placement)";
+  document.getElementById(elementId).innerHTML=mkCard("Product Placement",withPP)+mkCard(totalTitle,posts);
+}
+
+/* ── Meta vs Resultado (views) ── */
+const GOALS={"Total":57700000,"Rivers":23800000,"Natalia":15000000,"Alana":10900000,"Juan Guarnizo":3200000};
+function buildGoal(name, posts, elementId) {
+  const el=document.getElementById(elementId); if(!el) return;
+  const goal=GOALS[name];
+  const sumV=a=>a.reduce((t,p)=>t+(p.v||0),0);
+  const paid=sumV(posts.filter(p=>!p.pp)), total=sumV(posts);
+  const max=Math.max(goal,paid,total);
+  const row=(label,val,color)=>{
+    const pct=goal>0?val/goal*100:0, diff=val-goal;
+    const diffTxt=diff>=0?`Superó la meta por ${fm(diff)}`:`Faltan ${fm(-diff)} para la meta`;
+    return `<div class="goal-row">
+      <div class="goal-top">
+        <div><div class="goal-name">${label}</div><div class="goal-views" style="color:${color}">${fm(val)}</div></div>
+        <div><div class="goal-pct" style="color:${color}">${pct.toFixed(0)}%</div><div class="goal-diff">${diffTxt}</div></div>
+      </div>
+      <div class="goal-track-wrap"><div class="goal-track">
+        <div class="goal-fill" style="width:${(val/max*100).toFixed(2)}%;background:${color}"></div>
+        <div class="goal-mark" style="left:${(goal/max*100).toFixed(2)}%"><span>Meta ${fm(goal)}</span></div>
+      </div></div>
+    </div>`;
+  };
+  const totalLabel=name==="Total"?"Total campaña (pagados + product placement)":"Total "+name+" (pagados + product placement)";
+  el.innerHTML=`<div class="goal-card">
+    <div class="goal-head"><div class="goal-lbl">Meta de views${name==="Total"?" — Total campaña":" — "+name}</div><div class="goal-num">${fm(goal)}</div></div>
+    ${row("Contenido pagado",paid,"#FF9900")}
+    ${row(totalLabel,total,"#2DD4A0")}
+  </div>`;
 }
 
 /* ── Render All ── */
@@ -471,33 +540,38 @@ function renderAll() {
   juanAll=allPosts.filter(p=>p.cc==="Juan Guarnizo");
 
   // Overviews
-  fillKPIGrid("kpi-total", calcKPIs(allPosts));
+  fillKPIGrid("kpi-total", calcKPIs(allPosts.filter(p=>!p.pp)));
   buildPPSection("Total", allPosts, "ov-total-pp");
-  fillKPIGrid("kpi-alana", calcKPIs(alanaAll)); buildPPSection("Alana", alanaAll, "ov-alana-pp");  buildTop3(alanaAll,"top3-alana");
-  fillKPIGrid("kpi-rivers", calcKPIs(riversAll)); buildPPSection("Rivers", riversAll, "ov-rivers-pp"); buildTop3(riversAll,"top3-rivers");
-  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll)); buildPPSection("Natalia", nataliaAll, "ov-natalia-pp"); buildTop3(nataliaAll,"top3-natalia");
-  fillKPIGrid("kpi-juan", calcKPIs(juanAll)); buildPPSection("Juan Guarnizo", juanAll, "ov-juan-pp"); buildTop3(juanAll,"top3-juan");
+  buildGoal("Total", allPosts, "goal-total");
+  fillKPIGrid("kpi-alana", calcKPIs(alanaAll.filter(p=>!p.pp))); buildPPSection("Alana", alanaAll, "ov-alana-pp"); buildGoal("Alana", alanaAll, "goal-alana");  buildTop3(alanaAll,"top3-alana");
+  fillKPIGrid("kpi-rivers", calcKPIs(riversAll.filter(p=>!p.pp))); buildPPSection("Rivers", riversAll, "ov-rivers-pp"); buildGoal("Rivers", riversAll, "goal-rivers"); buildTop3(riversAll,"top3-rivers");
+  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll.filter(p=>!p.pp))); buildPPSection("Natalia", nataliaAll, "ov-natalia-pp"); buildGoal("Natalia", nataliaAll, "goal-natalia"); buildTop3(nataliaAll,"top3-natalia");
+  fillKPIGrid("kpi-juan", calcKPIs(juanAll.filter(p=>!p.pp))); buildPPSection("Juan Guarnizo", juanAll, "ov-juan-pp"); buildGoal("Juan Guarnizo", juanAll, "goal-juan"); buildTop3(juanAll,"top3-juan");
 
   // Alana page - static content
-  fillKPIGrid("alana-kpi", calcKPIs(alanaAll));
+  fillKPIGrid("alana-kpi", calcKPIs(alanaAll.filter(p=>!p.pp)));
+  buildGoal("Alana", alanaAll, "goal-alana-pg");
   buildPPSection("Alana", alanaAll, "alana-pp");
   buildTable(alanaAll,"alana-table","alana-notice");
   buildLifetimeBtns(alanaAll,"alana");
 
   // Rivers page - static content
-  fillKPIGrid("rivers-kpi", calcKPIs(riversAll));
+  fillKPIGrid("rivers-kpi", calcKPIs(riversAll.filter(p=>!p.pp)));
+  buildGoal("Rivers", riversAll, "goal-rivers-pg");
   buildPPSection("Rivers", riversAll, "rivers-pp");
   buildTable(riversAll,"rivers-table","rivers-notice");
   buildLifetimeBtns(riversAll,"rivers");
 
   // Natalia page - static content
-  fillKPIGrid("natalia-kpi", calcKPIs(nataliaAll));
+  fillKPIGrid("natalia-kpi", calcKPIs(nataliaAll.filter(p=>!p.pp)));
+  buildGoal("Natalia", nataliaAll, "goal-natalia-pg");
   buildPPSection("Natalia", nataliaAll, "natalia-pp");
   buildTable(nataliaAll,"natalia-table","natalia-notice");
   buildLifetimeBtns(nataliaAll,"natalia");
 
   // Juan Guarnizo page
-  fillKPIGrid("juan-kpi", calcKPIs(juanAll));
+  fillKPIGrid("juan-kpi", calcKPIs(juanAll.filter(p=>!p.pp)));
+  buildGoal("Juan Guarnizo", juanAll, "goal-juan-pg");
   buildPPSection("Juan Guarnizo", juanAll, "juan-pp");
   buildTable(juanAll,"juan-table","juan-notice");
   buildLifetimeBtns(juanAll,"juan");
