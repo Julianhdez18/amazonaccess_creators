@@ -90,21 +90,31 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
   <div class="page active" id="page-overviews">
     <div class="sec">📊 Total Campaña</div>
     <div class="kpi-grid" id="kpi-total"></div>
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="ov-total-pp"></div>
 
     <div class="sec">👤 Alana</div>
     <div class="kpi-grid" id="kpi-alana"></div>
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="ov-alana-pp"></div>
     <div class="top3" id="top3-alana"></div>
 
     <div class="sec">👤 Rivers</div>
     <div class="kpi-grid" id="kpi-rivers"></div>
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="ov-rivers-pp"></div>
     <div class="top3" id="top3-rivers"></div>
 
     <div class="sec">👤 Natalia</div>
     <div class="kpi-grid" id="kpi-natalia"></div>
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="ov-natalia-pp"></div>
     <div class="top3" id="top3-natalia"></div>
 
     <div class="sec">👤 Juan Guarnizo</div>
     <div class="kpi-grid" id="kpi-juan"></div>
+    <div class="sec">Con vs Sin Product Placement</div>
+    <div class="pp-grid" id="ov-juan-pp"></div>
     <div class="top3" id="top3-juan"></div>
   </div>
 
@@ -450,7 +460,7 @@ function buildPPSection(creator, posts, elementId) {
     });
     return `<div class="pp-card"><div class="pp-title">${title}</div><div class="kpi-grid">${rows}</div></div>`;
   };
-  document.getElementById(elementId).innerHTML=mkCard("Con Product Placement",withPP)+mkCard("Sin Product Placement",noPP);
+  document.getElementById(elementId).innerHTML=mkCard("Suma de Product Placement más contenido pagado",withPP)+mkCard("Sin Product Placement",noPP);
 }
 
 /* ── Render All ── */
@@ -462,10 +472,11 @@ function renderAll() {
 
   // Overviews
   fillKPIGrid("kpi-total", calcKPIs(allPosts));
-  fillKPIGrid("kpi-alana", calcKPIs(alanaAll));  buildTop3(alanaAll,"top3-alana");
-  fillKPIGrid("kpi-rivers", calcKPIs(riversAll)); buildTop3(riversAll,"top3-rivers");
-  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll)); buildTop3(nataliaAll,"top3-natalia");
-  fillKPIGrid("kpi-juan", calcKPIs(juanAll)); buildTop3(juanAll,"top3-juan");
+  buildPPSection("Total", allPosts, "ov-total-pp");
+  fillKPIGrid("kpi-alana", calcKPIs(alanaAll)); buildPPSection("Alana", alanaAll, "ov-alana-pp");  buildTop3(alanaAll,"top3-alana");
+  fillKPIGrid("kpi-rivers", calcKPIs(riversAll)); buildPPSection("Rivers", riversAll, "ov-rivers-pp"); buildTop3(riversAll,"top3-rivers");
+  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll)); buildPPSection("Natalia", nataliaAll, "ov-natalia-pp"); buildTop3(nataliaAll,"top3-natalia");
+  fillKPIGrid("kpi-juan", calcKPIs(juanAll)); buildPPSection("Juan Guarnizo", juanAll, "ov-juan-pp"); buildTop3(juanAll,"top3-juan");
 
   // Alana page - static content
   fillKPIGrid("alana-kpi", calcKPIs(alanaAll));
