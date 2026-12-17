@@ -88,7 +88,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
 
   <!-- ===== OVERVIEWS ===== -->
   <div class="page active" id="page-overviews">
-    <div class="sec">📊 Total Campaña</div>
+    <div class="sec">📊 Total Campaña (pagados + product placement)</div>
     <div class="kpi-grid" id="kpi-total"></div>
     <div class="sec">Con vs Sin Product Placement</div>
     <div class="pp-grid" id="ov-total-pp"></div>
@@ -460,7 +460,7 @@ function buildPPSection(creator, posts, elementId) {
     });
     return `<div class="pp-card"><div class="pp-title">${title}</div><div class="kpi-grid">${rows}</div></div>`;
   };
-  document.getElementById(elementId).innerHTML=mkCard("Suma de Product Placement más contenido pagado",withPP)+mkCard("Sin Product Placement",noPP);
+  document.getElementById(elementId).innerHTML=mkCard("Product Placement",withPP)+mkCard("Contenido pagado",noPP);
 }
 
 /* ── Render All ── */
