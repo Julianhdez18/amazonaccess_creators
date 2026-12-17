@@ -89,22 +89,22 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
   <!-- ===== OVERVIEWS ===== -->
   <div class="page active" id="page-overviews">
     <div class="sec">📊 Total Campaña</div>
-    <div id="kpi-total"></div>
+    <div class="kpi-grid" id="kpi-total"></div>
 
     <div class="sec">👤 Alana</div>
-    <div id="kpi-alana"></div>
+    <div class="kpi-grid" id="kpi-alana"></div>
     <div class="top3" id="top3-alana"></div>
 
     <div class="sec">👤 Rivers</div>
-    <div id="kpi-rivers"></div>
+    <div class="kpi-grid" id="kpi-rivers"></div>
     <div class="top3" id="top3-rivers"></div>
 
     <div class="sec">👤 Natalia</div>
-    <div id="kpi-natalia"></div>
+    <div class="kpi-grid" id="kpi-natalia"></div>
     <div class="top3" id="top3-natalia"></div>
 
     <div class="sec">👤 Juan Guarnizo</div>
-    <div id="kpi-juan"></div>
+    <div class="kpi-grid" id="kpi-juan"></div>
     <div class="top3" id="top3-juan"></div>
   </div>
 
@@ -114,7 +114,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
     <div class="kpi-grid" id="alana-kpi"></div>
 
     <div class="sec">Con vs Sin Product Placement</div>
-    <div id="alana-pp"></div>
+    <div class="pp-grid" id="alana-pp"></div>
 
     <div class="sec">Publicaciones de Alana</div>
     <div class="tcard">
@@ -147,7 +147,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
     <div class="kpi-grid" id="rivers-kpi"></div>
 
     <div class="sec">Con vs Sin Product Placement</div>
-    <div id="rivers-pp"></div>
+    <div class="pp-grid" id="rivers-pp"></div>
 
     <div class="sec">Publicaciones de Rivers</div>
     <div class="tcard">
@@ -180,7 +180,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
     <div class="kpi-grid" id="natalia-kpi"></div>
 
     <div class="sec">Con vs Sin Product Placement</div>
-    <div id="natalia-pp"></div>
+    <div class="pp-grid" id="natalia-pp"></div>
 
     <div class="sec">Publicaciones de Natalia</div>
     <div class="tcard">
@@ -213,7 +213,7 @@ body{font-family:'Barlow',sans-serif;background:var(--dark);color:#fff;min-heigh
     <div class="kpi-grid" id="juan-kpi"></div>
 
     <div class="sec">Con vs Sin Product Placement</div>
-    <div id="juan-pp"></div>
+    <div class="pp-grid" id="juan-pp"></div>
 
     <div class="sec">Publicaciones de Juan Guarnizo</div>
     <div class="tcard">
@@ -448,9 +448,9 @@ function buildPPSection(creator, posts, elementId) {
       const c=KPI_COLORS[k]||"#FF9900";
       rows+=`<div class="om" style="--oc:${c}"><div class="oml">${k}</div><div class="omv">${v}</div></div>`;
     });
-    return `<div class="pp-card" style="margin-bottom:12px;"><div class="pp-title">${title} · ${postsArray.length} publicaciones</div><div class="kpi-grid">${rows}</div></div>`;
+    return `<div class="pp-card"><div class="pp-title">${title}</div><div class="kpi-grid">${rows}</div></div>`;
   };
-  document.getElementById(elementId).innerHTML=mkCard("Sin Product Placement",noPP)+mkCard("Con Product Placement",withPP);
+  document.getElementById(elementId).innerHTML=mkCard("Con Product Placement",withPP)+mkCard("Sin Product Placement",noPP);
 }
 
 /* ── Render All ── */
@@ -461,11 +461,11 @@ function renderAll() {
   juanAll=allPosts.filter(p=>p.cc==="Juan Guarnizo");
 
   // Overviews
-  buildPPSection("Total", allPosts, "kpi-total");
-  buildPPSection("Alana", alanaAll, "kpi-alana");  buildTop3(alanaAll,"top3-alana");
-  buildPPSection("Rivers", riversAll, "kpi-rivers"); buildTop3(riversAll,"top3-rivers");
-  buildPPSection("Natalia", nataliaAll, "kpi-natalia"); buildTop3(nataliaAll,"top3-natalia");
-  buildPPSection("Juan Guarnizo", juanAll, "kpi-juan"); buildTop3(juanAll,"top3-juan");
+  fillKPIGrid("kpi-total", calcKPIs(allPosts));
+  fillKPIGrid("kpi-alana", calcKPIs(alanaAll));  buildTop3(alanaAll,"top3-alana");
+  fillKPIGrid("kpi-rivers", calcKPIs(riversAll)); buildTop3(riversAll,"top3-rivers");
+  fillKPIGrid("kpi-natalia", calcKPIs(nataliaAll)); buildTop3(nataliaAll,"top3-natalia");
+  fillKPIGrid("kpi-juan", calcKPIs(juanAll)); buildTop3(juanAll,"top3-juan");
 
   // Alana page - static content
   fillKPIGrid("alana-kpi", calcKPIs(alanaAll));
